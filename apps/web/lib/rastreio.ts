@@ -8,7 +8,7 @@
  * Regras (LGPD):
  * - nada de cookie, localStorage ou identificador do visitante;
  * - nada do usuário logado (nome, e-mail, id) vai no evento;
- * - texto livre (busca) cortado em 60 caracteres;
+ * - texto livre (busca) cortado em 60 caracteres; caminho da página (`p`) em 200;
  * - origem só como domínio (`google.com`), nunca a URL inteira.
  */
 
@@ -16,11 +16,19 @@ export type ParametrosEvento = Record<string, string | number | boolean | null |
 
 export const LIMITE_TEXTO = 60;
 
+/** O caminho identifica a página, então guarda o slug inteiro até este limite. */
+export const LIMITE_CAMINHO = 200;
+
 export function montarUrlEvento(tipo: string, params: ParametrosEvento = {}): string {
   const busca = new URLSearchParams({ t: tipo });
   for (const [chave, valor] of Object.entries(params)) {
     if (valor === undefined || valor === null || valor === "") continue;
-    busca.set(chave, String(valor).trim().slice(0, LIMITE_TEXTO));
+    busca.set(
+      chave,
+      String(valor)
+        .trim()
+        .slice(0, chave === "p" ? LIMITE_CAMINHO : LIMITE_TEXTO)
+    );
   }
   return `/e?${busca.toString()}`;
 }

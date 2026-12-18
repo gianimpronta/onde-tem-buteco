@@ -1,6 +1,12 @@
 /** @jest-environment jsdom */
 
-import { LIMITE_TEXTO, montarUrlEvento, origemExterna, registrarEvento } from "@/lib/rastreio";
+import {
+  LIMITE_CAMINHO,
+  LIMITE_TEXTO,
+  montarUrlEvento,
+  origemExterna,
+  registrarEvento,
+} from "@/lib/rastreio";
 
 describe("montarUrlEvento", () => {
   it("monta a rota /e com o tipo e os parâmetros preenchidos", () => {
@@ -15,6 +21,19 @@ describe("montarUrlEvento", () => {
     expect(params.get("q")).toHaveLength(LIMITE_TEXTO);
     expect(params.has("bairro")).toBe(false);
     expect(params.has("b")).toBe(false);
+  });
+});
+
+describe("montarUrlEvento com caminho da página", () => {
+  it("guarda o caminho inteiro", () => {
+    const caminho = `/butecos/${"a".repeat(120)}`;
+    const url = montarUrlEvento("pagina", { p: caminho });
+    expect(new URLSearchParams(url.split("?")[1]).get("p")).toBe(caminho);
+  });
+
+  it("ainda limita caminhos enormes", () => {
+    const url = montarUrlEvento("pagina", { p: `/${"a".repeat(400)}` });
+    expect(new URLSearchParams(url.split("?")[1]).get("p")).toHaveLength(LIMITE_CAMINHO);
   });
 });
 
