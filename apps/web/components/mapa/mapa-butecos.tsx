@@ -5,6 +5,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import Link from "next/link";
 import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
+import { registrarEvento } from "@/lib/rastreio";
 import { MarcadorUsuario } from "./marcador-usuario";
 
 const defaultCenter: [number, number] = [-19.9167, -43.9345];
@@ -66,7 +67,10 @@ export function MapaButecos({ butecos }: Readonly<MapaButecosProps>) {
       )}
       <div className="relative">
         <button
-          onClick={buscar}
+          onClick={() => {
+            registrarEvento("localizacao");
+            buscar();
+          }}
           disabled={carregando}
           aria-label="Usar minha localização"
           className="absolute right-3 top-3 z-[1000] flex items-center gap-1.5 rounded-full bg-surface-alt px-3 py-1.5 font-body text-[12px] font-medium text-ink-soft shadow-warm transition hover:bg-cream-100 dark:hover:bg-surface disabled:cursor-wait disabled:opacity-70"
@@ -85,7 +89,11 @@ export function MapaButecos({ butecos }: Readonly<MapaButecosProps>) {
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
           {butecos.map((buteco) => (
-            <Marker key={buteco.slug} position={[buteco.lat, buteco.lng]}>
+            <Marker
+              key={buteco.slug}
+              position={[buteco.lat, buteco.lng]}
+              eventHandlers={{ click: () => registrarEvento("mapa_ponto", { b: buteco.slug }) }}
+            >
               <Popup>
                 <div className="space-y-1">
                   <p className="font-display font-semibold text-ink">{buteco.nome}</p>

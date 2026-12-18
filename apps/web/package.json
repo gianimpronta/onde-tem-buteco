@@ -17,8 +17,6 @@
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@sentry/nextjs": "^10.75.2",
-    "@vercel/analytics": "^2.0.1",
-    "@vercel/speed-insights": "^2.1.0",
     "dotenv": "^17.4.2",
     "leaflet": "^1.9.4",
     "next": "16.4.5",

@@ -11,12 +11,8 @@ jest.mock("next/font/google", () => ({
   DM_Mono: () => ({ variable: "--font-dm-mono" }),
 }));
 
-jest.mock("@vercel/analytics/next", () => ({
-  Analytics: () => <div data-testid="analytics" />,
-}));
-
-jest.mock("@vercel/speed-insights/next", () => ({
-  SpeedInsights: () => <div data-testid="speed-insights" />,
+jest.mock("@/components/rastreio/rastreio-paginas", () => ({
+  RastreioPaginas: () => null,
 }));
 
 jest.mock("@/components/ui/header", () => ({
@@ -55,6 +51,10 @@ describe("layouts", () => {
     expect(screen.getByText("Header mock")).toBeInTheDocument();
     expect(screen.getByText("Área pública")).toBeInTheDocument();
     expect(screen.getByText("Bottom nav mock")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Privacidade" })).toHaveAttribute(
+      "href",
+      "/privacidade"
+    );
   });
 
   it("PrivateLayout renderiza header e conteúdo privado", () => {
