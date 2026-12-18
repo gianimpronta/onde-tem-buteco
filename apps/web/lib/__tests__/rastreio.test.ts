@@ -53,39 +53,59 @@ describe("origemExterna", () => {
   });
 });
 
+/** Fake de `navigator.sendBeacon`: guarda as URLs e responde como configurado. */
+class FakeBeacon {
+  readonly urls: string[] = [];
+
+  constructor(private readonly resposta: "aceita" | "recusa" | "lanca") {}
+
+  enviar = (url: string): boolean => {
+    if (this.resposta === "lanca") throw new Error("bloqueado");
+    this.urls.push(url);
+    return this.resposta === "aceita";
+  };
+
+  instalar(): void {
+    Object.defineProperty(navigator, "sendBeacon", { value: this.enviar, configurable: true });
+  }
+}
+
+/** Fake de `fetch`: guarda cada chamada e responde 204. */
+class FakeFetch {
+  readonly chamadas: Array<{ url: string; init?: RequestInit }> = [];
+
+  buscar = (url: string, init?: RequestInit): Promise<Response> => {
+    this.chamadas.push({ url, init });
+    return Promise.resolve({ status: 204 } as Response);
+  };
+}
+
 describe("registrarEvento", () => {
+  const fetchOriginal = global.fetch;
+
   afterEach(() => {
-    jest.restoreAllMocks();
+    global.fetch = fetchOriginal;
   });
 
   it("usa sendBeacon quando existe", () => {
-    const beacon = jest.fn().mockReturnValue(true);
-    Object.defineProperty(navigator, "sendBeacon", { value: beacon, configurable: true });
+    const beacon = new FakeBeacon("aceita");
+    beacon.instalar();
     registrarEvento("visita");
-    expect(beacon).toHaveBeenCalledWith("/e?t=visita");
+    expect(beacon.urls).toEqual(["/e?t=visita"]);
   });
 
   it("cai para fetch com keepalive quando sendBeacon falha", () => {
-    Object.defineProperty(navigator, "sendBeacon", {
-      value: jest.fn().mockReturnValue(false),
-      configurable: true,
-    });
-    const fetchMock = jest.fn().mockResolvedValue({});
-    global.fetch = fetchMock as unknown as typeof fetch;
+    new FakeBeacon("recusa").instalar();
+    const rede = new FakeFetch();
+    global.fetch = rede.buscar as typeof fetch;
     registrarEvento("favorito", { v: "sim" });
-    expect(fetchMock).toHaveBeenCalledWith("/e?t=favorito&v=sim", {
-      method: "POST",
-      keepalive: true,
-    });
+    expect(rede.chamadas).toEqual([
+      { url: "/e?t=favorito&v=sim", init: { method: "POST", keepalive: true } },
+    ]);
   });
 
   it("nunca lança erro", () => {
-    Object.defineProperty(navigator, "sendBeacon", {
-      value: () => {
-        throw new Error("bloqueado");
-      },
-      configurable: true,
-    });
+    new FakeBeacon("lanca").instalar();
     expect(() => registrarEvento("abriu")).not.toThrow();
   });
 });
