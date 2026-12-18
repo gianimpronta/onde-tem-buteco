@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ButecosFilterForm } from "@/components/butecos/filter-form";
 import { ButecoCard } from "@/components/butecos/buteco-card";
+import { RastreioBusca } from "@/components/rastreio/rastreio-busca";
 import { buttonClassName } from "@/components/ui/button";
 import { countActiveButecoFilters, normalizeButecoFilters } from "@/lib/buteco-filters";
 import { getButecosPageData } from "@/lib/public-butecos";
@@ -23,6 +24,12 @@ export default async function ButecosPage({
 
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8 sm:px-6">
+      <RastreioBusca
+        q={filters.q}
+        cidade={filters.cidade}
+        bairro={filters.bairro}
+        n={butecos.length}
+      />
       <section className="rounded-[14px] border border-line-soft bg-surface p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
