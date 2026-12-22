@@ -138,6 +138,19 @@ DATABASE_URL=<url> python main.py --skip-scrape --backfill-missing-geocodes  # s
 
 ---
 
+## Rastreio de uso (LGPD)
+
+Mesmo modelo do guia "Onde usar" (ondeusar.impronta.dev): o cliente manda
+`POST /e?t=<evento>&...` com `registrarEvento()` (`lib/rastreio.ts`); `app/e/route.ts`
+responde 204 e não grava nada. O dado é a linha do access log do Caddy → Loki (14 dias)
+→ Grafana.
+
+- **Sem cookie, sem localStorage, sem id do visitante, sem dado do usuário logado.**
+  Texto livre cortado em 60 caracteres; origem só como domínio.
+- Eventos hoje: `abriu` (p, de, utm), `pagina` (p), `busca` (q, cidade, bairro, n),
+  `mapa_ponto` (b = slug), `localizacao`, `favorito` (v), `visita`, `login_pedido` (de).
+- Evento novo ou parâmetro novo = atualizar a lista acima **e** `/privacidade`.
+
 ## Estilo de código
 
 - TypeScript strict, **sem `any`** · tipos explícitos, nada de funções sem tipagem.

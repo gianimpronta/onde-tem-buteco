@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Familjen_Grotesk, Inter_Tight, DM_Mono } from "next/font/google";
 import Script from "next/script";
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
+import { Suspense } from "react";
+import { RastreioPaginas } from "@/components/rastreio/rastreio-paginas";
 import "./globals.css";
 
 const familjenGrotesk = Familjen_Grotesk({
@@ -79,8 +79,9 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col bg-bg text-ink font-body">
         {children}
-        <Analytics />
-        <SpeedInsights />
+        <Suspense fallback={null}>
+          <RastreioPaginas />
+        </Suspense>
       </body>
     </html>
   );

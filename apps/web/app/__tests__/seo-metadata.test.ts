@@ -4,12 +4,8 @@ jest.mock("next/font/google", () => ({
   DM_Mono: () => ({ variable: "--font-dm-mono" }),
 }));
 
-jest.mock("@vercel/analytics/next", () => ({
-  Analytics: () => null,
-}));
-
-jest.mock("@vercel/speed-insights/next", () => ({
-  SpeedInsights: () => null,
+jest.mock("@/components/rastreio/rastreio-paginas", () => ({
+  RastreioPaginas: () => null,
 }));
 
 jest.mock("@/lib/public-butecos", () => ({
