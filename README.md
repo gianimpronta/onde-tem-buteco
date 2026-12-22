@@ -3,7 +3,6 @@
 [![Code quality](https://github.com/gianimpronta/onde-tem-buteco/actions/workflows/quality.yml/badge.svg)](https://github.com/gianimpronta/onde-tem-buteco/actions/workflows/quality.yml)
 [![CodeQL SAST](https://github.com/gianimpronta/onde-tem-buteco/actions/workflows/codeql.yml/badge.svg)](https://github.com/gianimpronta/onde-tem-buteco/actions/workflows/codeql.yml)
 [![Security scanning](https://github.com/gianimpronta/onde-tem-buteco/actions/workflows/security.yml/badge.svg)](https://github.com/gianimpronta/onde-tem-buteco/actions/workflows/security.yml)
-[![Scraper semanal](https://github.com/gianimpronta/onde-tem-buteco/actions/workflows/scraper.yml/badge.svg)](https://github.com/gianimpronta/onde-tem-buteco/actions/workflows/scraper.yml)
 [![OpenSSF Scorecard](https://github.com/gianimpronta/onde-tem-buteco/actions/workflows/scorecard.yml/badge.svg)](https://github.com/gianimpronta/onde-tem-buteco/actions/workflows/scorecard.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -106,7 +105,7 @@ Os testes e2e usam fixtures estáveis para os fluxos públicos e não dependem d
 O scraper coleta os dados dos botecos participantes do site oficial e faz upsert no banco de dados.
 
 - **Fonte:** `https://comidadibuteco.com.br/butecos/`
-- **Frequência em produção:** Toda segunda-feira às 06h via GitHub Actions
+- **Frequência em produção:** Toda segunda-feira às 06h, num container na VPS (`scraper/Dockerfile`), na mesma rede do banco
 - **Rate limiting:** 500ms entre requisições para respeitar o servidor de origem
 
 Para rodar manualmente:

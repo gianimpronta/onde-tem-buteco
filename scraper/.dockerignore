@@ -1,0 +1,4 @@
+# Só requirements.txt e main.py entram na imagem.
+*
+!requirements.txt
+!main.py
