@@ -13,6 +13,7 @@ from main import (
     _slugify,
     backfill_missing_coordinates,
     fetch_butecos_missing_coordinates,
+    flaresolverr_url,
     fs_create_session,
     fs_request,
     geocode_address,
@@ -182,6 +183,18 @@ class TestParseSectionFields:
         section = make_section("<p>Texto sem negrito</p>")
         result = _parse_section_fields(section)
         assert all(v is None for v in result.values())
+
+
+class TestFlaresolverrUrl:
+    def test_uses_localhost_by_default(self):
+        with patch.dict("os.environ", {}, clear=True):
+            assert flaresolverr_url() == "http://localhost:8191/v1"
+
+    def test_uses_env_var_when_set(self):
+        with patch.dict(
+            "os.environ", {"FLARESOLVERR_URL": "http://flaresolverr:8191/v1"}, clear=True
+        ):
+            assert flaresolverr_url() == "http://flaresolverr:8191/v1"
 
 
 class TestFsRequest:

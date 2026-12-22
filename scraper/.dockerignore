@@ -1,0 +1,4 @@
+# Só requirements-lock.txt e main.py entram na imagem.
+*
+!requirements-lock.txt
+!main.py

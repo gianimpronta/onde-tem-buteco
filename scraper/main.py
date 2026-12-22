@@ -14,7 +14,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 BASE_URL = "https://comidadibuteco.com.br"
-FLARESOLVERR = "http://localhost:8191/v1"
+DEFAULT_FLARESOLVERR_URL = "http://localhost:8191/v1"
 SLEEP = 0.5
 GEOCODE_SLEEP = 1.0
 SESSION_ID = "scraper-session"
@@ -22,11 +22,16 @@ NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
 USER_AGENT = "onde-tem-buteco-scraper/1.0"
 
 
+def flaresolverr_url() -> str:
+    """URL do FlareSolverr: FLARESOLVERR_URL ou localhost (execução local)."""
+    return os.environ.get("FLARESOLVERR_URL") or DEFAULT_FLARESOLVERR_URL
+
+
 def fs_request(url: str) -> str:
     """Fetch a URL via FlareSolverr. Returns HTML or empty string on failure."""
     try:
         resp = requests.post(
-            FLARESOLVERR,
+            flaresolverr_url(),
             json={
                 "cmd": "request.get",
                 "url": url,
@@ -49,7 +54,7 @@ def fs_create_session() -> None:
     """Create a persistent FlareSolverr session (reuses cookies across requests)."""
     try:
         requests.post(
-            FLARESOLVERR,
+            flaresolverr_url(),
             json={"cmd": "sessions.create", "session": SESSION_ID},
             timeout=15,
         )

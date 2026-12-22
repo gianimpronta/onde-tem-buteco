@@ -111,13 +111,17 @@ obter cada valor estão documentadas no `.env.example`.
 - **Web:** o Prisma lê `POSTGRES_URL_NON_POOLING` (config) com fallback para
   `POSTGRES_URL` → `POSTGRES_PRISMA_URL` → `DATABASE_URL` (ver `lib/prisma.ts`).
   Mais `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, `GOOGLE_CLIENT_ID/SECRET`.
-- **Scraper:** usa apenas `DATABASE_URL`, injetada via GitHub Actions Secret.
+- **Scraper:** lê `POSTGRES_URL_NON_POOLING` com fallback para `DATABASE_URL` →
+  `POSTGRES_PRISMA_URL` (ver `resolve_database_url`). Em produção a URL vem do cofre da VPS.
+  `FLARESOLVERR_URL` é opcional (padrão `http://localhost:8191/v1`).
 
 ---
 
 ## Scraper
 
-- **Fonte:** `https://comidadibuteco.com.br/butecos/` · **Cron:** seg. 06h (GitHub Actions)
+- **Fonte:** `https://comidadibuteco.com.br/butecos/` · **Cron:** seg. 06h, na VPS (timer + container
+  de `scraper/Dockerfile`). Não roda mais no GitHub Actions: desde a migração do Supabase
+  (2026-08-22) o banco só escuta na rede interna da VPS, e o runner não alcança.
 - **Bypass Cloudflare:** o scraper usa **FlareSolverr** (sessão via `fs_create_session`),
   não só requests/BeautifulSoup — o serviço precisa estar no ar. `test_bypass.py` /
   workflow `test-bypass.yml` cobrem esse caminho.
