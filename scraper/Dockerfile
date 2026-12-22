@@ -17,8 +17,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-COPY requirements.txt .
-RUN pip install -r requirements.txt
+# requirements-lock.txt fixa cada dependência (inclusive as transitivas) com
+# hash, e --only-binary impede rodar setup.py de pacote baixado. Regenerar
+# quando o requirements.txt mudar:
+#   pip-compile --generate-hashes --allow-unsafe --strip-extras \
+#     --no-emit-index-url --output-file requirements-lock.txt requirements.txt
+COPY requirements-lock.txt .
+RUN pip install --require-hashes --only-binary :all: -r requirements-lock.txt
 
 COPY main.py .
 
